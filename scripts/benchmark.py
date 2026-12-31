@@ -87,14 +87,28 @@ def run_for_n(n: int) -> dict[str, float | int]:
 
 
 def main() -> None:
-    print("n,add_avg_us,hash_find_ns,linear_find_ns,heap_peek_ns,linear_max_us,merge_sort_ms,extract_max_avg_us,load_factor,max_chain")
+    out_path = ""
+    args = sys.argv[1:]
+    for i in range(len(args)):
+        if args[i] == "--out" and i + 1 < len(args):
+            out_path = args[i + 1]
+
+    lines = [
+        "n,add_avg_us,hash_find_ns,linear_find_ns,heap_peek_ns,linear_max_us,merge_sort_ms,extract_max_avg_us,load_factor,max_chain"
+    ]
     for n in (100, 1000, 5000, 10000):
         r = run_for_n(n)
-        print(
+        lines.append(
             f"{r['n']},{r['add_avg_us']:.3f},{r['hash_find_ns']:.1f},{r['linear_find_ns']:.1f},"
             f"{r['heap_peek_ns']:.1f},{r['linear_max_us']:.3f},{r['merge_sort_ms']:.3f},"
             f"{r['extract_max_avg_us']:.3f},{r['load_factor']:.3f},{r['max_chain']}"
         )
+    content = "\n".join(lines) + "\n"
+    sys.stdout.write(content)
+    if out_path:
+        target = Path(out_path)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content, encoding="utf-8")
 
 
 if __name__ == "__main__":

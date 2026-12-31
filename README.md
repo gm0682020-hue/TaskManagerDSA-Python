@@ -41,7 +41,10 @@ pytest -v
 python scripts/benchmark.py
 ```
 
-## مستندات آموزشی و راهنمای استفاده
+## مستندات آموزشی، گزارش فنی و راهنمای استفاده
+- **گزارش فنی نهایی (نسخه PDF چاپی فارسی):** [`docs/REPORT.pdf`](docs/REPORT.pdf)
+- **گزارش فنی (متن Markdown):** [`docs/REPORT.md`](docs/REPORT.md)
+- **نمودار و داده خام بنچمارک تجربی:** [`docs/benchmark_chart.png`](docs/benchmark_chart.png) و [`docs/benchmark_results.csv`](docs/benchmark_results.csv)
 - **راهنمای کامل استفاده از برنامه:** [`docs/USAGE_GUIDE.md`](docs/USAGE_GUIDE.md)
 - **آموزش ساده و فایل‌به‌فایل کل کد (به‌همراه مقایسه با C++20):** [`docs/CODE_WALKTHROUGH.md`](docs/CODE_WALKTHROUGH.md)
 - **سناریوهای ورودی و خروجی واقعی:** پوشه [`samples/`](samples/)

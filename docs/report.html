@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>گزارش فنی پروژه ساختمان داده و الگوریتم — TaskManagerDSA-Python</title>
+<style>
+  @page {
+    size: A4;
+    margin: 14mm 13mm 16mm 13mm;
+    @bottom-center {
+      content: "صفحه " counter(page) " از " counter(pages);
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      font-size: 9pt;
+      color: #64748b;
+    }
+    @top-left {
+      content: "TaskManagerDSA-Python";
+      font-family: Consolas, "Segoe UI", monospace;
+      font-size: 8pt;
+      color: #94a3b8;
+    }
+    @top-right {
+      content: "پروژه درس ساختمان داده و الگوریتم (نسخه پایتون)";
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      font-size: 8pt;
+      color: #94a3b8;
+    }
+  }
+  @page :first {
+    @top-left { content: none; }
+    @top-right { content: none; }
+    @bottom-center { content: none; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    font-size: 9.8pt;
+    line-height: 1.68;
+    color: #1e293b;
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+  }
+  .cover {
+    background: linear-gradient(135deg, #0f172a 0%, #0f766e 58%, #1d4ed8 100%);
+    color: #f8fafc;
+    padding: 54px 40px;
+    border-radius: 14px;
+    page-break-after: always;
+    min-height: 256mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .cover-badge {
+    display: inline-block;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 9.5pt;
+    width: fit-content;
+  }
+  .cover h1 { font-size: 26pt; line-height: 1.35; margin: 22px 0 12px; font-weight: 800; }
+  .cover h2 { font-size: 14pt; font-weight: 400; color: #cbd5e1; margin: 0 0 26px; }
+  .cover-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 22px; }
+  .cover-card {
+    background: rgba(15, 23, 42, 0.44);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 10px;
+    padding: 12px 16px;
+  }
+  .cover-card .lbl { font-size: 8.5pt; color: #99f6e4; margin-bottom: 4px; }
+  .cover-card .val { font-size: 9.8pt; font-weight: 700; color: #f8fafc; direction: ltr; unicode-bidi: embed; text-align: right; }
+  .cover-footer {
+    border-top: 1px solid rgba(255,255,255,0.2);
+    padding-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 9.3pt;
+    color: #e2e8f0;
+  }
+  .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
+  .kpi {
+    border: 1px solid rgba(255,255,255,0.2);
+    border-top: 3px solid #38bdf8;
+    background: rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 10px 8px 8px;
+    text-align: center;
+  }
+  .kpi .big { font-size: 13.5pt; font-weight: 800; color: #fff; direction: ltr; }
+  .kpi .sub { font-size: 8pt; color: #cbd5e1; margin-top: 2px; }
+  h1.section {
+    font-size: 13.5pt;
+    color: #0f172a;
+    border-right: 4px solid #0f766e;
+    padding: 4px 12px 4px 0;
+    margin: 18px 0 8px;
+    background: #f1f5f9;
+    border-radius: 4px 0 0 4px;
+    page-break-after: avoid;
+  }
+  h2.sub { font-size: 10.8pt; color: #0f766e; margin: 11px 0 5px; page-break-after: avoid; }
+  p { margin: 4px 0 7px; text-align: justify; }
+  ul { margin: 4px 0 8px; padding-right: 20px; }
+  li { margin-bottom: 3px; }
+  code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 8.6pt;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 1px 4px;
+    border-radius: 4px;
+    direction: ltr;
+    unicode-bidi: embed;
+  }
+  pre {
+    background: #0f172a;
+    color: #e2e8f0;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 7.7pt;
+    line-height: 1.45;
+    padding: 9px 11px;
+    border-radius: 8px;
+    direction: ltr;
+    text-align: left;
+    page-break-inside: avoid;
+  }
+  pre.sample {
+    direction: ltr;
+    text-align: left;
+    background: #f8fafc;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    font-family: Consolas, Tahoma, sans-serif;
+    font-size: 7.4pt;
+    unicode-bidi: embed;
+  }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: 8.3pt; page-break-inside: avoid; }
+  th { background: #0f766e; color: #ffffff; font-weight: 700; padding: 6px 6px; border: 1px solid #0f766e; text-align: right; }
+  td { padding: 5px 6px; border: 1px solid #cbd5e1; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  td.num { direction: ltr; text-align: center; font-family: Consolas, Tahoma, sans-serif; white-space: nowrap; }
+  th.num { direction: ltr; text-align: center; font-family: Consolas, Tahoma, sans-serif; white-space: normal; }
+  .callout {
+    background: #f0fdfa;
+    border-right: 4px solid #0f766e;
+    padding: 9px 13px;
+    border-radius: 6px;
+    margin: 8px 0 10px;
+    page-break-inside: avoid;
+  }
+  .callout.amber { background: #fffbeb; border-right-color: #d97706; }
+  .callout.blue { background: #eff6ff; border-right-color: #2563eb; }
+  .diagram-box {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 10px;
+    background: #ffffff;
+    margin: 8px 0 12px;
+    text-align: center;
+    page-break-inside: avoid;
+  }
+  .diagram-caption { font-size: 8.4pt; color: #475569; margin-top: 5px; }
+  .page-break { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<section class="cover">
+  <div>
+    <div class="cover-badge">گزارش فنی پروژه درس ساختمان داده و الگوریتم — نسخه پایتون</div>
+    <h1>سامانه مدیریت و اولویت‌بندی وظایف<br>(TaskManagerDSA-Python)</h1>
+    <h2>بازنویسی کامل و مستقل در Python 3.11+ با پیاده‌سازی دستی تمامی ساختمان داده‌ها</h2>
+    <div class="cover-cards">
+      <div class="cover-card">
+        <div class="lbl">پشته فناوری</div>
+        <div class="val">Python 3.11+ · Zero Runtime Deps</div>
+      </div>
+      <div class="cover-card">
+        <div class="lbl">ساختمان داده‌های پیاده‌سازی‌شده (دستی)</div>
+        <div class="val" style="font-size:9pt;">DynamicArray · DLL · HashTable · IndexedMaxHeap</div>
+      </div>
+      <div class="cover-card">
+        <div class="lbl">الگوریتم مرتب‌سازی</div>
+        <div class="val">Stable Merge Sort — <span style="white-space:nowrap;">O(n log n)</span></div>
+      </div>
+      <div class="cover-card">
+        <div class="lbl">تست و راستی‌آزمایی</div>
+        <div class="val">10/10 pytest + 5,000-op Fuzz Test</div>
+      </div>
+    </div>
+  </div>
+  <div>
+    <div class="kpi-row">
+      <div class="kpi" style="border-top-color:#38bdf8;"><div class="big">1.25 µs</div><div class="sub">Heap Peek در N=10,000</div></div>
+      <div class="kpi" style="border-top-color:#34d399;"><div class="big">30×</div><div class="sub">سریع‌تر از جست‌وجوی خطی</div></div>
+      <div class="kpi" style="border-top-color:#a78bfa;"><div class="big">1,235×</div><div class="sub">سریع‌تر از اسکن بیشینه</div></div>
+      <div class="kpi" style="border-top-color:#fbbf24;"><div class="big">0.45 s</div><div class="sub">اجرای کامل ۱۰ تست</div></div>
+    </div>
+    <div class="cover-footer">
+      <div>مخزن: <code style="background:rgba(255,255,255,0.12); color:#fff;">TaskManagerDSA-Python</code></div>
+      <div>سازگار با فرمت فایل ذخیره نسخه C++20</div>
+    </div>
+  </div>
+</section>
+
+<h1 class="section">۱. معرفی پروژه و معماری ماژولار</h1>
+<p>این پروژه بازنویسی کامل سامانه مدیریت و اولویت‌بندی وظایف به زبان <strong>Python 3.11+</strong> است. هیچ‌یک از ساختار داده‌ها یا الگوریتم‌های آماده پایتون مانند <code>dict</code>، <code>heapq</code>، <code>sorted()</code>، <code>list.sort()</code> یا <code>collections.deque</code> در هسته اصلی سامانه به کار نرفته‌اند.</p>
+
+<div class="diagram-box" style="background:#f8fafc;">
+  <svg width="100%" viewBox="0 0 760 220" xmlns="http://www.w3.org/2000/svg" style="font-family:Segoe UI,Tahoma,sans-serif;">
+    <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/></marker></defs>
+    <rect x="260" y="8" width="240" height="42" rx="8" fill="#0f766e"/>
+    <text x="380" y="27" text-anchor="middle" fill="#fff" font-size="12.5" font-weight="bold">cli.py (Interactive / Batch / Script)</text>
+    <text x="380" y="42" text-anchor="middle" fill="#ccfbf1" font-size="9.5">python -m task_manager_dsa --demo</text>
+    <rect x="225" y="72" width="310" height="44" rx="8" fill="#1d4ed8"/>
+    <text x="380" y="92" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">TaskManager (manager.py)</text>
+    <text x="380" y="107" text-anchor="middle" fill="#dbeafe" font-size="9.5">Atomic Edit · Invariant Checker · Validation</text>
+    <line x1="380" y1="50" x2="380" y2="70" stroke="#475569" stroke-width="1.6" marker-end="url(#arr)"/>
+    <line x1="380" y1="116" x2="380" y2="134" stroke="#475569" stroke-width="1.6"/>
+    <line x1="82" y1="134" x2="678" y2="134" stroke="#475569" stroke-width="1.6"/>
+    <g transform="translate(0,148)">
+      <rect x="14" y="0" width="136" height="60" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+      <text x="82" y="22" text-anchor="middle" fill="#1e3a8a" font-size="10.5" font-weight="bold">dynamic_array.py</text>
+      <text x="82" y="40" text-anchor="middle" fill="#334155" font-size="9">Doubling ×2 · O(1)</text>
+      <rect x="164" y="0" width="136" height="60" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.5"/>
+      <text x="232" y="22" text-anchor="middle" fill="#0f766e" font-size="10.5" font-weight="bold">doubly_linked_list.py</text>
+      <text x="232" y="40" text-anchor="middle" fill="#334155" font-size="9">O(1) transfer_node</text>
+      <rect x="314" y="0" width="136" height="60" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+      <text x="382" y="22" text-anchor="middle" fill="#1e3a8a" font-size="10.5" font-weight="bold">hash_table.py</text>
+      <text x="382" y="40" text-anchor="middle" fill="#334155" font-size="9">SplitMix64 · Prime Caps</text>
+      <rect x="464" y="0" width="136" height="60" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+      <text x="532" y="22" text-anchor="middle" fill="#b45309" font-size="10.5" font-weight="bold">indexed_max_heap.py</text>
+      <text x="532" y="40" text-anchor="middle" fill="#334155" font-size="9">O(1) peek · O(log n) upd</text>
+      <rect x="614" y="0" width="132" height="60" rx="8" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.5"/>
+      <text x="680" y="22" text-anchor="middle" fill="#5b21b6" font-size="10.5" font-weight="bold">merge_sort.py</text>
+      <text x="680" y="40" text-anchor="middle" fill="#334155" font-size="9">Stable O(n log n)</text>
+    </g>
+    <line x1="82" y1="134" x2="82" y2="146" stroke="#475569" stroke-width="1.4" marker-end="url(#arr)"/>
+    <line x1="232" y1="134" x2="232" y2="146" stroke="#475569" stroke-width="1.4" marker-end="url(#arr)"/>
+    <line x1="382" y1="134" x2="382" y2="146" stroke="#475569" stroke-width="1.4" marker-end="url(#arr)"/>
+    <line x1="532" y1="134" x2="532" y2="146" stroke="#475569" stroke-width="1.4" marker-end="url(#arr)"/>
+    <line x1="680" y1="134" x2="680" y2="146" stroke="#475569" stroke-width="1.4" marker-end="url(#arr)"/>
+  </svg>
+  <div class="diagram-caption">شکل ۱: معماری سه‌لایه و ۵ ماژول ساختمان داده و الگوریتم در <code>TaskManagerDSA-Python</code></div>
+</div>
+
+<h1 class="section">۲. تحلیل پیچیدگی زمانی و فضایی</h1>
+<table>
+  <thead>
+    <tr><th>عملیات</th><th>ساختمان داده / الگوریتم</th><th class="num">بهترین</th><th class="num">میانگین</th><th class="num">بدترین</th><th class="num">فضای کمکی</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>افزودن وظیفه</td><td>Hash + 3 DLL + IndexedMaxHeap</td><td class="num">O(1)</td><td class="num">O(log n)</td><td class="num">O(n)</td><td class="num">O(1) سرشکن</td></tr>
+    <tr><td>حذف با شناسه</td><td>Hash + DLL erase + Heap.remove</td><td class="num">O(1)</td><td class="num">O(log n)</td><td class="num">O(n)</td><td class="num">O(1)</td></tr>
+    <tr><td>ویرایش اولویت / مهلت</td><td>Hash + transfer_node + Heap.update</td><td class="num">O(1)</td><td class="num">O(log n)</td><td class="num">O(n)</td><td class="num">O(1)</td></tr>
+    <tr><td>تغییر وضعیت (فعال↔فعال)</td><td>Hash + transfer_node</td><td class="num">O(1)</td><td class="num">O(1)</td><td class="num">O(n)</td><td class="num">O(1)</td></tr>
+    <tr><td>تغییر وضعیت (ورود/خروج Done)</td><td>Hash + transfer_node + Heap</td><td class="num">O(1)</td><td class="num">O(log n)</td><td class="num">O(n)</td><td class="num">O(1)</td></tr>
+    <tr><td>جست‌وجو با شناسه</td><td><code>HashTable</code> (Separate Chaining)</td><td class="num">O(1)</td><td class="num">O(1)</td><td class="num">O(n)</td><td class="num">O(1)</td></tr>
+    <tr><td>فیلتر وضعیت / سطل اولویت</td><td><code>_status_lists</code> / <code>_priority_lists</code></td><td class="num">O(k)</td><td class="num">O(k)</td><td class="num">O(n)</td><td class="num">O(k)</td></tr>
+    <tr><td>مرتب‌سازی بر اساس مهلت</td><td><code>merge_sort</code> پایدار</td><td class="num">O(n log n)</td><td class="num">O(n log n)</td><td class="num">O(n log n)</td><td class="num">O(n)</td></tr>
+    <tr><td>مشاهده وظیفه بعدی (Peek)</td><td><code>IndexedMaxHeap.peek</code></td><td class="num">O(1)</td><td class="num">O(1)</td><td class="num">O(1)</td><td class="num">O(1)</td></tr>
+    <tr><td>برداشتن و تکمیل بعدی</td><td><code>extract_max</code> + transfer_node</td><td class="num">O(log n)</td><td class="num">O(log n)</td><td class="num">O(log n)</td><td class="num">O(1)</td></tr>
+  </tbody>
+</table>
+
+<div class="page-break"></div>
+<h1 class="section" style="margin-top:4px;">۳. نتایج بنچمارک تجربی (Python)</h1>
+<table style="font-size:7.8pt; table-layout:fixed; width:100%;">
+  <thead>
+    <tr>
+      <th class="num" style="width:9%;">N</th>
+      <th class="num" style="width:10%;">Add<br>(µs)</th>
+      <th class="num" style="width:11%;">Hash Find<br>(ns)</th>
+      <th class="num" style="width:12%;">Linear Find<br>(ns)</th>
+      <th class="num" style="width:11%;">Heap Peek<br>(ns)</th>
+      <th class="num" style="width:11%;">Linear Max<br>(µs)</th>
+      <th class="num" style="width:11%;">Merge Sort<br>(ms)</th>
+      <th class="num" style="width:9%;">Extract<br>(µs)</th>
+      <th class="num" style="width:8%;">Load</th>
+      <th class="num" style="width:8%;">Max<br>Chain</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td class="num">100</td><td class="num">18.088</td><td class="num">2,657.9</td><td class="num">1,112.5</td><td class="num">1,181.6</td><td class="num">8.467</td><td class="num">0.541</td><td class="num">11.698</td><td class="num">0.613</td><td class="num">3</td></tr>
+    <tr><td class="num">1,000</td><td class="num">20.942</td><td class="num">2,715.4</td><td class="num">10,557.5</td><td class="num">1,191.7</td><td class="num">85.708</td><td class="num">7.875</td><td class="num">14.445</td><td class="num">0.735</td><td class="num">6</td></tr>
+    <tr><td class="num">5,000</td><td class="num">19.316</td><td class="num">2,975.3</td><td class="num">54,439.2</td><td class="num">1,201.6</td><td class="num">535.178</td><td class="num">50.494</td><td class="num">19.938</td><td class="num">0.457</td><td class="num">5</td></tr>
+    <tr><td class="num">10,000</td><td class="num">27.848</td><td class="num">4,016.0</td><td class="num">121,250.8</td><td class="num">1,246.7</td><td class="num">1,540.280</td><td class="num">196.463</td><td class="num">31.870</td><td class="num">0.456</td><td class="num">5</td></tr>
+  </tbody>
+</table>
+
+<div class="diagram-box">
+  <img src="benchmark_chart.png" alt="Python Empirical Benchmark Chart" style="width:100%; height:auto; display:block;">
+  <div class="diagram-caption">شکل ۲: مقایسه تجربی کارایی ساختار داده‌های سفارشی پایتون در برابر پیمایش خطی</div>
+</div>
+
+<div class="callout amber">
+  در <code>N = 10,000</code> جدول هش حدود <strong>۳۰ برابر</strong> سریع‌تر از جست‌وجوی خطی و <code>IndexedMaxHeap.peek</code> حدود <strong>۱٬۲۳۵ برابر</strong> سریع‌تر از اسکن خطی بیشینه است. همچنین با تابع پخش <code>splitmix64</code> و ظرفیت‌های عدد اول، حداکثر طول زنجیره تنها <strong>۵</strong> بوده است.
+</div>
+
+<h1 class="section">۴. آزمون‌ها و نمونه خروجی</h1>
+<pre>pytest -v
+tests/test_all.py::test_dynamic_array PASSED
+tests/test_all.py::test_doubly_linked_list PASSED
+tests/test_all.py::test_hash_table PASSED
+tests/test_all.py::test_indexed_max_heap PASSED
+tests/test_all.py::test_merge_sort_and_stability PASSED
+tests/test_all.py::test_validation_and_calendar PASSED
+tests/test_all.py::test_task_manager_core_and_edges PASSED
+tests/test_all.py::test_storage_round_trip_and_atomicity PASSED
+tests/test_all.py::test_cli_batch_smoke PASSED
+tests/test_all.py::test_differential_fuzz_5000_ops PASSED
+============================== 10 passed in 0.45s ==============================</pre>
+
+<h2 class="sub">اجرای سریع و فایل‌های آموزشی</h2>
+<pre>python -m pip install -e .
+python -m task_manager_dsa --demo
+python -m task_manager_dsa --script samples/scenario_01_basic.txt</pre>
+
+<h1 class="section">۵. استفاده از ابزارهای هوش مصنوعی (بند ۷ صورت پروژه)</h1>
+<div class="callout blue">
+  در فرآیند بازنویسی پایتونی، نگارش تست‌های واحد و Fuzz، اجرای بنچمارک تجربی و تنظیم مستندات آموزشی و گزارش فنی از دستیار هوش مصنوعی <strong>Antigravity (Gemini)</strong> استفاده شده است. تمام تست‌ها روی Windows و Linux با GitHub Actions CI پاس شده‌اند.
+</div>
+</body>
+</html>
