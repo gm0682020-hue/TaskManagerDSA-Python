@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "task-manager-dsa"
+version = "1.0.0"
+description = "Task Management & Prioritization System (DSA Course Project) — zero-dependency Python rewrite with custom data structures and Merge Sort."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+task-manager-dsa = "task_manager_dsa.cli.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

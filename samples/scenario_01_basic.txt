@@ -1,0 +1,16 @@
+# سناریو ۱: عملیات کامل مدیریت وظایف (CRUD)، جست‌وجو و مرتب‌سازی با Merge Sort
+DEMO
+LIST
+FIND 103
+FILTER انجام‌نشده
+FILTER در حال انجام
+PRIORITY 5
+PRIORITY ALL
+SORT ALL
+EDIT 102 | title=نهایی‌سازی اسلاید ارائه درس | priority=5 | deadline=2026-05-07 18:00
+STATUS 101 | in_progress
+DELETE 104
+SORT ACTIVE
+STATS
+VERIFY
+EXIT
