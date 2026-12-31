@@ -1,95 +1,117 @@
-"""Custom contiguous dynamic array with explicit geometric doubling.
+"""آرایه پویا (DynamicArray) — پیاده‌سازی ساده و آموزشی.
 
-Instead of delegating growth to ``list.append``, this class manages a fixed-size
-backing buffer (``[None] * capacity``) and doubles its capacity whenever full so
-students can clearly inspect amortized O(1) resizing behavior.
+تصور کن یک دفتر یادداشت داری که اول ۸ تا صفحه دارد.
+هر وقت صفحه‌های دفتر پر شد، یک دفتر جدید می‌خری که **۲ برابر** بزرگ‌تر است
+(۸ ← ۱۶ ← ۳۲ ← ۶۴ ...) و یادداشت‌ها را کپی می‌کنی داخلش.
+
+چرا ۲ برابر می‌کنیم و یکی‌یکی اضافه نمی‌کنیم؟
+چون اگر یکی‌یکی اضافه کنیم، برای ۱۰۰۰ تا کار باید ۱۰۰۰ بار کپی کنیم (خیلی کند!).
+ولی وقتی ۲ برابر می‌کنیم، خیلی کم کپی می‌کنیم و سرعت میانگین عالی می‌ماند: O(1).
 """
 
-from __future__ import annotations
 
-from typing import Generic, Iterator, Optional, TypeVar
+class DynamicArray:
+    """یک لیست دست‌ساز که خودش در صورت پر شدن، ۲ برابر بزرگ‌تر می‌شود."""
 
-T = TypeVar("T")
-
-
-class DynamicArray(Generic[T]):
-    """Fixed-capacity-backed dynamic array with geometric doubling (base=8)."""
-
-    def __init__(self, initial_count: int = 0, fill_value: Optional[T] = None) -> None:
+    def __init__(self, initial_count=0, fill_value=None):
+        # اگر تعداد اولیه منفی بود، خطا می‌دهیم.
         if initial_count < 0:
-            raise ValueError("initial_count must be non-negative")
-        self._size: int = initial_count
-        self._capacity: int = initial_count
-        self._data: list[Optional[T]] = [fill_value] * initial_count if initial_count > 0 else []
+            raise ValueError("تعداد اولیه نباید منفی باشد.")
 
-    def __len__(self) -> int:
+        # _size = الان چند تا چیز واقعی داخل آرایه داریم.
+        self._size = initial_count
+        # _capacity = کل جاهایی که رزرو کرده‌ایم (خالی + پر).
+        self._capacity = initial_count
+        # _data = آرایه واقعی با اندازه ثابت.
+        if initial_count > 0:
+            self._data = [fill_value] * initial_count
+        else:
+            self._data = []
+
+    def __len__(self):
+        """تعداد آیتم‌های واقعی داخل آرایه را برمی‌گرداند."""
         return self._size
 
     @property
-    def capacity(self) -> int:
-        """Current allocated buffer capacity."""
+    def capacity(self):
+        """کل ظرفیت رزروشده فعلی (پر + خالی)."""
         return self._capacity
 
     @property
-    def empty(self) -> bool:
-        """Returns True if the array contains no elements."""
+    def empty(self):
+        """آیا آرایه خالی است؟ (True یا False)"""
         return self._size == 0
 
-    def reserve(self, new_capacity: int) -> None:
-        """Grows backing storage to at least ``new_capacity`` without losing items."""
+    def reserve(self, new_capacity):
+        """اگر جا کم بود، یک آرایه بزرگ‌تر می‌سازد و آیتم‌های قبلی را منتقل می‌کند."""
         if new_capacity <= self._capacity:
             return
-        new_buffer: list[Optional[T]] = [None] * new_capacity
+
+        new_buffer = [None] * new_capacity
         for i in range(self._size):
             new_buffer[i] = self._data[i]
+
         self._data = new_buffer
         self._capacity = new_capacity
 
-    def append(self, value: T) -> None:
-        """Appends ``value`` at the end in amortized O(1) time."""
+    def append(self, value):
+        """یک آیتم جدید به آخر آرایه اضافه می‌کند (میانگین O(1))."""
+        # اگر دفتر پر شده بود، ظرفیت را ۲ برابر کن (اولین بار ۸ تا جا می‌سازیم).
         if self._size == self._capacity:
-            next_cap = 8 if self._capacity == 0 else self._capacity * 2
+            if self._capacity == 0:
+                next_cap = 8
+            else:
+                next_cap = self._capacity * 2
             self.reserve(next_cap)
+
         self._data[self._size] = value
-        self._size += 1
+        self._size = self._size + 1
 
-    def pop(self) -> T:
-        """Removes and returns the last element in O(1) time."""
+    def pop(self):
+        """آخرین آیتم آرایه را برمی‌دارد و حذف می‌کند (O(1))."""
         if self._size == 0:
-            raise IndexError("DynamicArray.pop on empty array")
-        self._size -= 1
-        value = self._data[self._size]
-        self._data[self._size] = None  # Avoid retaining dead object references
-        return value  # type: ignore[return-value]
+            raise IndexError("آرایه خالی است؛ چیزی برای حذف نیست.")
 
-    def clear(self) -> None:
-        """Removes all elements while keeping current buffer capacity."""
+        self._size = self._size - 1
+        value = self._data[self._size]
+        # خانه آزادشده را خالی می‌کنیم تا حافظه اضافه اشغال نشود.
+        self._data[self._size] = None
+        return value
+
+    def clear(self):
+        """همه آیتم‌ها را پاک می‌کند ولی ظرفیت را نگه می‌دارد."""
         for i in range(self._size):
             self._data[i] = None
         self._size = 0
 
-    def __getitem__(self, index: int) -> T:
+    def __getitem__(self, index):
+        """خواندن آیتم با شماره خانه (O(1))."""
         if index < 0 or index >= self._size:
-            raise IndexError(f"DynamicArray index out of range: {index}")
-        return self._data[index]  # type: ignore[return-value]
+            raise IndexError(f"شماره خانه نامعتبر است: {index}")
+        return self._data[index]
 
-    def __setitem__(self, index: int, value: T) -> None:
+    def __setitem__(self, index, value):
+        """نوشتن مقدار جدید در یک خانه مشخص (O(1))."""
         if index < 0 or index >= self._size:
-            raise IndexError(f"DynamicArray index out of range: {index}")
+            raise IndexError(f"شماره خانه نامعتبر است: {index}")
         self._data[index] = value
 
-    def __iter__(self) -> Iterator[T]:
+    def __iter__(self):
+        """اجازه می‌دهد با حلقه‌ی for روی آرایه بچرخیم."""
         for i in range(self._size):
-            yield self._data[i]  # type: ignore[misc]
+            yield self._data[i]
 
-    def copy(self) -> DynamicArray[T]:
-        """Creates a shallow copy with an independent backing buffer."""
-        out: DynamicArray[T] = DynamicArray()
-        out.reserve(self._size)
+    def copy(self):
+        """یک کپی مستقل از آرایه می‌سازد."""
+        new_arr = DynamicArray()
+        new_arr.reserve(self._size)
         for i in range(self._size):
-            out.append(self._data[i])  # type: ignore[arg-type]
-        return out
+            new_arr.append(self._data[i])
+        return new_arr
 
-    def to_list(self) -> list[T]:
-        """Returns a plain Python list snapshot for convenient display/interoperability."""
-        return [self._data[i] for i in range(self._size)]  # type: ignore[misc]
+    def to_list(self):
+        """خروجی را به‌صورت لیست معمولی پایتون برمی‌گرداند (برای نمایش راحت)."""
+        result = []
+        for i in range(self._size):
+            result.append(self._data[i])
+        return result

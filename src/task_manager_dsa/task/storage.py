@@ -1,9 +1,14 @@
-"""Dependency-free UTF-8 persistence using escaped TSV format (v1 compatible with C++20)."""
+"""ذخیره و خواندن کارها در فایل متنی ساده (TSV با رمزگذاری UTF-8).
 
-from __future__ import annotations
+هر خط فایل یعنی یک کار؛ ستون‌ها با Tab از هم جدا می‌شوند:
+    id <TAB> priority <TAB> status <TAB> created_at <TAB> created_seq <TAB> deadline <TAB> title
+
+نکته امنیتی ساده:
+موقع خواندن از فایل، اول همه خط‌ها را داخل یک `TaskManager` **موقتی** می‌ریزیم.
+اگر حتی یک خط خراب بود، اطلاعات فعلی کاربر دست‌نخورده باقی می‌ماند!
+"""
 
 from pathlib import Path
-from typing import Optional
 
 from task_manager_dsa.task.manager import TaskManager
 from task_manager_dsa.task.models import Task
@@ -20,7 +25,8 @@ from task_manager_dsa.task.validation import (
 FORMAT_HEADER = "# TaskManagerDSA v1"
 
 
-def _escape_field(text: str) -> str:
+def _escape_field(text):
+    """کاراکترهای خاص مثل Tab و Enter را قبل از ذخیره تبدیل به متن امن می‌کند."""
     return (
         text.replace("\\", "\\\\")
         .replace("\t", "\\t")
@@ -29,17 +35,17 @@ def _escape_field(text: str) -> str:
     )
 
 
-def _unescape_field(text: str) -> Optional[str]:
-    out: list[str] = []
+def _unescape_field(text):
+    """کاراکترهای امن‌شده را موقع خواندن به شکل اصلی برمی‌گرداند."""
+    out = []
     i = 0
-    n = len(text)
-    while i < n:
+    while i < len(text):
         ch = text[i]
         if ch != "\\":
             out.append(ch)
-            i += 1
+            i = i + 1
             continue
-        if i + 1 >= n:
+        if i + 1 >= len(text):
             return None
         nxt = text[i + 1]
         if nxt == "\\":
@@ -52,45 +58,45 @@ def _unescape_field(text: str) -> Optional[str]:
             out.append("\r")
         else:
             return None
-        i += 2
+        i = i + 2
     return "".join(out)
 
 
-def save_to_file(manager: TaskManager, file_path: str) -> OperationResult:
+def save_to_file(manager, file_path):
+    """همه کارها را داخل فایل متنی ذخیره می‌کند."""
     clean = file_path.strip()
-    if not clean:
+    if clean == "":
         return OperationResult.failure(ErrorCode.STORAGE_IO_ERROR, "مسیر فایل نمی‌تواند خالی باشد.")
+
     try:
-        path = Path(clean)
-        lines: list[str] = [FORMAT_HEADER]
+        lines = [FORMAT_HEADER]
         for task in manager.list_all():
-            lines.append(
-                "\t".join(
-                    (
-                        str(task.id),
-                        str(task.priority),
-                        status_to_code(task.status),
-                        format_timestamp(task.created_at),
-                        str(task.created_seq),
-                        format_timestamp(task.deadline),
-                        _escape_field(task.title),
-                    )
-                )
-            )
-        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            row = "\t".join([
+                str(task.id),
+                str(task.priority),
+                status_to_code(task.status),
+                format_timestamp(task.created_at),
+                str(task.created_seq),
+                format_timestamp(task.deadline),
+                _escape_field(task.title),
+            ])
+            lines.append(row)
+        Path(clean).write_text("\n".join(lines) + "\n", encoding="utf-8")
     except OSError:
         return OperationResult.failure(
             ErrorCode.STORAGE_IO_ERROR,
             "باز کردن یا نوشتن فایل برای ذخیره‌سازی ناموفق بود.",
         )
+
     return OperationResult.success("ذخیره‌سازی با موفقیت انجام شد.")
 
 
-def load_from_file(manager: TaskManager, file_path: str) -> OperationResult:
-    """Loads tasks atomically; corrupt files never alter ``manager``."""
+def load_from_file(manager, file_path):
+    """کارها را از فایل می‌خواند. اگر فایل خراب بود، کارهای فعلی کاربر خراب نمی‌شوند."""
     clean = file_path.strip()
-    if not clean:
+    if clean == "":
         return OperationResult.failure(ErrorCode.STORAGE_IO_ERROR, "مسیر فایل نمی‌تواند خالی باشد.")
+
     try:
         raw_lines = Path(clean).read_text(encoding="utf-8").splitlines()
     except (OSError, UnicodeDecodeError):
@@ -99,14 +105,15 @@ def load_from_file(manager: TaskManager, file_path: str) -> OperationResult:
             "فایل مورد نظر یافت نشد یا قابل خواندن نیست.",
         )
 
-    if not raw_lines:
+    if len(raw_lines) == 0:
         return OperationResult.failure(ErrorCode.STORAGE_FORMAT_ERROR, "فایل خالی است.")
     if raw_lines[0] != FORMAT_HEADER:
         return OperationResult.failure(ErrorCode.STORAGE_FORMAT_ERROR, "سربرگ فایل نامعتبر است.")
 
+    # جعبه موقت: فقط وقتی همه خط‌ها سالم بودند، جایگزین manager اصلی می‌شود.
     staged = TaskManager()
     for line_no, line in enumerate(raw_lines[1:], start=2):
-        if not line:
+        if line == "":
             continue
         cols = line.split("\t")
         if len(cols) != 7:
@@ -114,6 +121,7 @@ def load_from_file(manager: TaskManager, file_path: str) -> OperationResult:
                 ErrorCode.STORAGE_FORMAT_ERROR,
                 f"تعداد ستون‌ها در خط {line_no} نامعتبر است.",
             )
+
         task_id = parse_uint_strict(cols[0])
         priority = parse_int_strict(cols[1])
         status = parse_status(cols[2])
@@ -137,17 +145,16 @@ def load_from_file(manager: TaskManager, file_path: str) -> OperationResult:
         if title is None:
             return OperationResult.failure(ErrorCode.STORAGE_FORMAT_ERROR, f"فرار کاراکتر نامعتبر در خط {line_no}")
 
-        res = staged.import_task_exact(
-            Task(
-                id=task_id,
-                title=title,
-                priority=priority,
-                created_at=created_at,
-                created_seq=created_seq,
-                deadline=deadline,
-                status=status,
-            )
+        task = Task(
+            id=task_id,
+            title=title,
+            priority=priority,
+            created_at=created_at,
+            created_seq=created_seq,
+            deadline=deadline,
+            status=status,
         )
+        res = staged.import_task_exact(task)
         if not res.ok:
             return OperationResult.failure(res.error, f"خطا در خط {line_no}: {res.message}")
 

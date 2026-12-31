@@ -1,35 +1,30 @@
-"""Core domain constants, enums, and structured result types."""
-
-from __future__ import annotations
+"""انواع پایه، ثابت‌ها، وضعیت‌ها و قالب نتیجه عملیات‌ها — نسخه ساده و آموزشی."""
 
 from dataclasses import dataclass, field
 from enum import Enum, IntEnum
-from typing import Generic, Optional, TypeVar
 
-MIN_PRIORITY: int = 1
-MAX_PRIORITY: int = 5
-PRIORITY_LEVELS: int = MAX_PRIORITY - MIN_PRIORITY + 1
-STATUS_COUNT: int = 3
-MAX_TITLE_CODEPOINTS: int = 200
-
-T = TypeVar("T")
+MIN_PRIORITY = 1          # کمترین اولویت
+MAX_PRIORITY = 5          # بیشترین اولویت
+PRIORITY_LEVELS = 5       # تعداد سطل‌های اولویت (۱ تا ۵)
+STATUS_COUNT = 3          # تعداد وضعیت‌ها (انجام‌نشده، در حال انجام، تکمیل‌شده)
+MAX_TITLE_CODEPOINTS = 200  # حداکثر طول مجاز عنوان
 
 
 class Status(IntEnum):
-    """Lifecycle state of a task."""
+    """سه وضعیت ممکن برای هر کار."""
 
     TODO = 0         # انجام‌نشده
     IN_PROGRESS = 1  # در حال انجام
     DONE = 2         # تکمیل‌شده
 
 
-def priority_index(priority: int) -> int:
-    """Maps priority 1..5 to 0-based bucket index 0..4."""
+def priority_index(priority):
+    """اولویت ۱..۵ را به شماره سطل ۰..۴ تبدیل می‌کند (مثلاً اولویت 1 ← سطل 0)."""
     return priority - MIN_PRIORITY
 
 
 class ErrorCode(str, Enum):
-    """Machine-readable error codes matching the C++20 implementation."""
+    """کد خطاهای واضح تا برنامه بداند دقیقاً چه اشتباهی رخ داده است."""
 
     NONE = "NONE"
     INVALID_ID = "INVALID_ID"
@@ -45,44 +40,44 @@ class ErrorCode(str, Enum):
     STORAGE_FORMAT_ERROR = "STORAGE_FORMAT_ERROR"
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass
 class OperationResult:
-    """Result object for operations that do not return a payload."""
+    """نتیجه یک عملیات ساده که فقط می‌گوید موفق شد یا خطا داد."""
 
     ok: bool = True
     error: ErrorCode = ErrorCode.NONE
     message: str = ""
 
     @staticmethod
-    def success(message: str = "") -> OperationResult:
+    def success(message=""):
         return OperationResult(ok=True, error=ErrorCode.NONE, message=message)
 
     @staticmethod
-    def failure(error: ErrorCode, message: str) -> OperationResult:
+    def failure(error, message):
         return OperationResult(ok=False, error=error, message=message)
 
 
-@dataclass(frozen=True, slots=True)
-class TaskResult(Generic[T]):
-    """Result object carrying an optional payload value."""
+@dataclass
+class TaskResult:
+    """نتیجه یک عملیات که هم وضعیت موفقیت دارد و هم مقدار برگشتی (`value`)."""
 
     ok: bool
     error: ErrorCode = ErrorCode.NONE
     message: str = ""
-    value: Optional[T] = None
+    value: object = None
 
     @staticmethod
-    def success(value: T, message: str = "") -> TaskResult[T]:
+    def success(value, message=""):
         return TaskResult(ok=True, error=ErrorCode.NONE, message=message, value=value)
 
     @staticmethod
-    def failure(error: ErrorCode, message: str) -> TaskResult[T]:
+    def failure(error, message):
         return TaskResult(ok=False, error=error, message=message, value=None)
 
 
-@dataclass(slots=True)
+@dataclass
 class EditFields:
-    """Optional subset of editable task attributes."""
+    """فیلدهایی که کاربر می‌خواهد در یک کار ویرایش کند."""
 
     update_title: bool = False
     title: str = ""
@@ -92,16 +87,16 @@ class EditFields:
     deadline: int = 0
 
 
-@dataclass(slots=True)
+@dataclass
 class SystemStats:
-    """Diagnostic snapshot of TaskManager and its underlying data structures."""
+    """گزارش آماری کوتاه از وضعیت سامانه و ساختار داده‌ها."""
 
     total_tasks: int = 0
     active_heap_size: int = 0
     todo_count: int = 0
     in_progress_count: int = 0
     done_count: int = 0
-    priority_counts: list[int] = field(default_factory=lambda: [0] * PRIORITY_LEVELS)
+    priority_counts: list = field(default_factory=lambda: [0] * PRIORITY_LEVELS)
     hash_bucket_count: int = 0
     hash_load_factor: float = 0.0
     hash_max_chain: int = 0
